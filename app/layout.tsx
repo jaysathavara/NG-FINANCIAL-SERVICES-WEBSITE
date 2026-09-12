@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./about.css";
 import "./owner.css";
 import {InstallApp} from '@/components/install-app';
 import {siteOrigin} from '@/lib/site-origin';

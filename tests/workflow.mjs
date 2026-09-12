@@ -6,7 +6,7 @@ const built=process.env.TEST_BUILT==='1';
 const owner=built?{'oai-authenticated-user-id':'test-owner','oai-authenticated-user-email':'ngfinance212@gmail.com'}:{Cookie:'__sites_local_auth=1'};
 const advisor={'oai-authenticated-user-id':'test-advisor','oai-authenticated-user-email':'riasathwara191@gmail.com'};
 const stranger={'oai-authenticated-user-id':'test-stranger','oai-authenticated-user-email':'not-authorised@example.invalid'};
-async function call(path,options={}){const r=await fetch(base+path,{...options,signal:AbortSignal.timeout(45000)});let body;try{body=await r.json()}catch{body=null}return {status:r.status,body}}
+async function call(path,options={}){const r=await fetch(base+path,{...options,signal:AbortSignal.timeout(45000)});const raw=await r.text();let body;try{body=JSON.parse(raw)}catch{body=null}return {status:r.status,body,raw}}
 const post=(path,body,auth=owner)=>call(path,{method:'POST',headers:{Origin:base,'Content-Type':'application/json',...auth},body:JSON.stringify(body)});
 assert.equal((await call('/api/admin')).status,403,'Anonymous admin access blocked');
 if(built)assert.equal((await call('/api/admin',{headers:stranger})).status,403,'Unauthorised account blocked');
@@ -15,7 +15,7 @@ const record={submissionId:crypto.randomUUID(),name:'QA Workflow Test',mobile:'9
 assert.equal((await post('/api/leads',{...record,mobile:'123'},{})).status,400,'Invalid mobile rejected');
 assert.equal((await post('/api/leads',{...record,consent:false},{})).status,400,'Consent required');
 assert.equal((await call('/api/leads',{method:'POST',headers:{Origin:'https://untrusted.invalid','Content-Type':'application/json'},body:JSON.stringify(record)})).status,403,'Foreign origin rejected');
-const created=await post('/api/leads',record,{});assert.equal(created.status,201,JSON.stringify(created.body));assert.match(created.body.reference,/^NG-\d{8}-[A-F0-9]{8}$/);
+const created=await post('/api/leads',record,{});assert.equal(created.status,201,JSON.stringify(created));assert.match(created.body.reference,/^NG-\d{8}-[A-F0-9]{8}$/);
 const duplicate=await post('/api/leads',record,{});assert.equal(duplicate.status,200);assert.equal(duplicate.body.reference,created.body.reference,'Retry does not duplicate lead');
 overview=await call('/api/admin?q=QA%20Workflow%20Test',{headers:owner});const lead=overview.body.leads.find(l=>l.reference===created.body.reference);assert.ok(lead,'Lead visible in owner list');fs.mkdirSync('work',{recursive:true});fs.writeFileSync('work/test-records.json',JSON.stringify({id:lead.id,reference:lead.reference}));
 let details=await call('/api/admin?id='+lead.id,{headers:owner});assert.equal(details.body.lead.source,'QA');assert.equal(details.body.lead.sheets_status,'NOT CONFIGURED');
