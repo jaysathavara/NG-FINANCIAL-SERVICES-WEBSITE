@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import {InternalLink as Link} from '@/components/internal-link';
 import {notFound} from 'next/navigation';
 import {Header,Footer,PageIntro} from '@/components/site-shell';
 import {LeadForm} from '@/components/lead-form';

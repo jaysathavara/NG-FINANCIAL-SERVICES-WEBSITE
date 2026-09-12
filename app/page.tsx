@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import {InternalLink as Link} from '@/components/internal-link';
 import {ArrowUpRight,ShieldCheck,Landmark,TrendingUp,ReceiptText,BriefcaseBusiness,BadgeCheck,Gauge,Calculator,Phone,Check,MapPin} from 'lucide-react';
 import {Header,Footer} from '@/components/site-shell';
 import {LeadForm} from '@/components/lead-form';

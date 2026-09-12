@@ -3,7 +3,7 @@ import {useState,useEffect} from 'react';
 import {ArrowUpRight,LockKeyhole,CheckCircle2} from 'lucide-react';
 import {services,Service,wa} from '@/lib/catalog';
 import {Choice} from './choice';
-import Link from 'next/link';
+import {InternalLink as Link} from '@/components/internal-link';
 import {Checkbox} from '@/components/ui/checkbox';
 export function LeadForm({service,compact=false}:{service?:Service;compact?:boolean}){
 const [available,setAvailable]=useState(services);useEffect(()=>{let active=true;fetch('/api/services').then(r=>r.json()).then(rows=>{if(active&&Array.isArray(rows))setAvailable(rows)}).catch(()=>{});return()=>{active=false}},[]);

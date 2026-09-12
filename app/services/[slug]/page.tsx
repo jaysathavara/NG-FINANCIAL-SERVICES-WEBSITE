@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import {InternalLink as Link} from '@/components/internal-link';
 import {notFound} from 'next/navigation';
 import {getServices} from '@/lib/content';
 import {categories,wa} from '@/lib/catalog';

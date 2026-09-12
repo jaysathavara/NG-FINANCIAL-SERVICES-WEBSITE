@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState,useCallback} from 'react';
-import Link from 'next/link';
+import {InternalLink as Link} from '@/components/internal-link';
 import {LayoutDashboard,Users,CalendarClock,BookOpen,Plug,ArrowUpRight,Search,RefreshCw,Phone,MessageCircle,ChevronLeft,ChevronRight,Download,CheckCircle2,Plus,LogOut} from 'lucide-react';
 import {Choice} from './choice';
 import {statuses,Service} from '@/lib/catalog';

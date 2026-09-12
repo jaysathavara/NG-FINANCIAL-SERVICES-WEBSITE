@@ -1,6 +1,6 @@
 "use client";
 import {useState} from 'react';
-import Link from 'next/link';
+import {InternalLink as Link} from '@/components/internal-link';
 import {Choice} from './choice';
 import {calculateEMI,calculateSIP,calculateLumpsum,calculateEligibility} from '@/lib/calculations';
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
