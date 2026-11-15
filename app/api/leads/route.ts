@@ -24,8 +24,12 @@ export async function POST(req:Request){
     const now=new Date().toISOString();
     const expiry=Date.now()+3600000;
     const epoch=Math.floor(Date.now()/3600000);
-    const ip=req.headers.get('cf-connecting-ip')||'local';
-    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip));
+    const ip=req.headers.get('cf-connecting-ip');
+    if(!ip&&process.env.NODE_ENV!=='development'){
+      console.error('Lead rate limit unavailable: Cloudflare client IP header is missing.');
+      return json({error:'Enquiries are temporarily unavailable. Please try again later or call 9773172110.'},503);
+    }
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip||'local-development'));
     const key=Array.from(new Uint8Array(digest)).map(value=>value.toString(16).padStart(2,'0')).join('')+':'+epoch;
     await database().prepare('DELETE FROM rate_limits WHERE expires_at <= ?').bind(Date.now()).run();
     const rate=await first<{count:number}>('INSERT INTO rate_limits (key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count',[key,expiry]);
