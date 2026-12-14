@@ -42,7 +42,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run tests
-        run: node --test tests/calculations.test.mjs
+        run: node --test tests/calculations.test.mjs tests/admin-session.test.mjs
 
       - name: Build Cloudflare artifact
         run: npm run build

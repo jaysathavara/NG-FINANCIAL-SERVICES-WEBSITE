@@ -12,7 +12,7 @@ import {Skeleton} from '@/components/ui/skeleton';
 type Lead={id:string;reference:string;name:string;mobile:string;email:string;city:string;service:string;status:string;advisor:string;priority:string;follow_up:string|null;last_contacted:string|null;created_at:string;source:string;details:string;utm:string;message:string;documents:string;lost_reason:string;callback:string;sheets_status:string;whatsapp_status:string};
 type Note={id:string;author:string;body:string;created_at:string};type Content={kind:string;slug:string;title:string;body:string;data:string;active:number};type Counts={status:string;count:number};type Report={source?:string;service?:string;count:number;converted:number};
 type Data={leads:Lead[];total:number;summary:Counts[];today:number;due:number;services:Service[];sources:Report[];byService:Report[];content:Content[];integrations:{sheets:boolean;whatsapp:boolean}};
-const signOutUrl='/signout-with-chatgpt?return_to=/admin';
+const signOutUrl=process.env.NODE_ENV==='development'?'/signout-with-chatgpt?return_to=/admin':'/api/auth/google?action=logout';
 const parse=(s:string,fallback:unknown)=>{try{return JSON.parse(s)}catch{return fallback}};
 const date=(s:string|null)=>s?new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Not scheduled';
 const localDate=(s:string|null)=>s?new Date(new Date(s).getTime()-new Date(s).getTimezoneOffset()*60000).toISOString().slice(0,16):'';

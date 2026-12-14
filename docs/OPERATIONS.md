@@ -1,12 +1,12 @@
 # NG Financial Services — operations
 
 ## Current deployment
-The review application runs on Sites using Vinext, Cloudflare Workers and a D1 relational database. It is not a Hostinger/PostgreSQL deployment. Source modules separate customer content, lead storage, access checks and integrations. Do not direct the recovered domain to the preview until business review and hosting decisions are completed.
+Production runs on Cloudflare Workers with Vinext and D1 at https://ngfinance.co.in.
 
-Owner accounts: shivamshukl280@gmail.com and ngfinance212@gmail.com. Advisor: riasathwara191@gmail.com. Hosted sign-in uses ChatGPT. The advisor sees and edits assigned leads only; either owner account sees all leads and edits content. Site-level private access is separate from application permissions: each person also needs access granted to the private Site before using it. The local test identity is available in development only.
+Owner accounts: shivamshukl280@gmail.com and ngfinance212@gmail.com. Advisor: riasathwara191@gmail.com. Google verifies the account email. The advisor sees and edits assigned leads only; either owner account sees all leads and edits content. The local test identity is available in development only.
 
 ## Production launch checklist
-- Keep the app behind the existing Sites identity gateway. Set `TRUSTED_AUTH_GATEWAY=sites` only after confirming the gateway removes all incoming `oai-authenticated-user-*` headers and injects verified identity headers after sign-in. Test that forged headers without a signed-in session cannot access `/admin` or `/api/admin`. The application rejects production admin identity when this setting is absent; the setting is an operator acknowledgement, not a substitute for gateway verification.
+- Create a Google OAuth Web application with the exact redirect URI https://ngfinance.co.in/api/auth/google and external audience. Add all three accounts as test users during testing. Store GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET and ADMIN_SESSION_SECRET (32 random bytes encoded as hex) as production Worker secrets. Deploy the updated Worker. Check both roles, an unlisted account and sign-out. Sessions expire after eight hours. Rotate ADMIN_SESSION_SECRET to invalidate all sessions.
 - Keep the public application and its database on the same Cloudflare deployment. Confirm the `DB` D1 binding is attached and apply every migration before accepting enquiries. Never connect a public app directly to the local `.wrangler` database.
 - Confirm `cf-connecting-ip` is present on production requests. Enquiry submission fails closed if it is missing rather than sharing one rate-limit bucket among all visitors. Add Cloudflare WAF/rate-limiting rules for public form traffic and monitor 429/503 rates.
 - Set `TRUSTED_FRAME_ANCESTORS` only when the Sites owner/admin UI must be embedded by a separate origin. Use a comma-separated list of exact HTTPS origins (no paths or wildcards), and confirm each origin is the intended Sites parent. Leave it empty for same-origin-only framing.
