@@ -46,3 +46,6 @@ jobs:
 
       - name: Build Cloudflare artifact
         run: npm run build
+
+      - name: Test Google login in the built Worker
+        run: node --test tests/google-worker.test.mjs

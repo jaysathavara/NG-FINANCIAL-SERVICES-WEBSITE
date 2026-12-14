@@ -50,8 +50,10 @@ export async function GET(req:NextRequest){
   const code=params.get('code');
   if(!state||state!==params.get('state')||!verifier||!code) return finish('retry');
   try{
+    // Workers only support manual or follow. Reject redirects via the ok checks
+    // so neither the client secret nor the bearer token follows a redirect.
     const token=await fetch('https://oauth2.googleapis.com/token',{
-      method:'POST',redirect:'error',body:new URLSearchParams({
+      method:'POST',redirect:'manual',body:new URLSearchParams({
         code,client_id,client_secret,redirect_uri:callback,
         grant_type:'authorization_code',code_verifier:verifier
       })
@@ -60,7 +62,7 @@ export async function GET(req:NextRequest){
     const {access_token}=await token.json() as {access_token?:string};
     if(!access_token) return finish('retry');
     const profile=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{
-      headers:{Authorization:'Bearer '+access_token},redirect:'error',cache:'no-store'
+      headers:{Authorization:'Bearer '+access_token},redirect:'manual',cache:'no-store'
     });
     if(!profile.ok) return finish('retry');
     const info=await profile.json() as {email?:string,email_verified?:boolean};
